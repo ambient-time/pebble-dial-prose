@@ -31,6 +31,12 @@ python test/independent.py
 
 Run the emulator check for each declared target before staging a release. `test/package.py --evidence build/evidence` freezes the reviewed package and source archive. `test/independent.py` builds that archive outside the checkout and compares native code, resources and phone JavaScript. The source check compares all 1,440 daily phrases with the supplied English grammar. Rendering checks cover every minute on each display layout, at each supported rectangular size. Emulator reports identify the exact build they tested. Physical-watch daylight readability and battery measurements remain open.
 
+## Type size
+
+Each screen uses one steady type size: the largest at which every phrase fits, so the lettering never changes size from one minute to the next. `test/generate.py` starts from the 0.1.4 sizes and spacing and scales them together until a run would come within 6 px of a side, or the stack within 4 px of the top or bottom. Those are the margins the other languages already used. English is limited by “twenty five,” which never wraps: it is set at 20, 30 and 43 px on Basalt, Diorite and Flint (previously 18, 27 and 38) and at 28, 42 and 59 px on Emery (previously 25, 38 and 53). The italic and roman words keep their proportions.
+
+`tools/languages/generate.py` applies the same rule to each language on each screen, with one scale per language. A run wraps only where it already wrapped at the 0.1.4 size. A few runs were already too wide at that size, such as the Ukrainian words for eleven and twelve; they keep the narrower size they had. `test/multilingual-layouts.json` records each scale.
+
 ## Source and fonts
 
 Luke Steuber created Prose and its original [Spoken Prose clock](https://datapoems.io/clocks/dial-prose/). The supplied web source is preserved in `reference/source.html`; this native edition preserves its five-minute timing. The saved multilingual grammar and source hashes are under `reference/multilingual/`. Each language uses its own source grammar. Palette controls remain specific to the web version.

@@ -6,7 +6,7 @@ The face settings use append-only integer language IDs from `test/multilingual-s
 
 To regenerate lettering, install `tools/languages/requirements.txt` and run `make languages`. Included OFL font subsets are sufficient. To deliberately rebuild missing subsets, download the original files listed in `resources/fonts/multilingual/provenance.json` and their accompanying OFL licenses, then set `PEBBLE_LANGUAGE_FONTS` to that directory. Expected filenames are listed in `generate.py`; license files are `OFL-CJK.txt` and `OFL-Arabic.txt`. Keep source and subset fingerprints with the result.
 
-Arabic runs are shaped and reordered before rasterization. CJK uses the corresponding language font. The resource renderer reads bounded spans from flash instead of loading a complete language into RAM. Native screenshots and physical-watch readability are separate evidence.
+Each language has one steady scale per screen, the largest at which all of its phrases fit; the face's README describes the rule. Arabic runs are shaped and reordered before rasterization. CJK uses the corresponding language font. The resource renderer reads bounded spans from flash instead of loading a complete language into RAM. Native screenshots and physical-watch readability are separate evidence.
 
 Copyright 2026 Luke Steuber. MIT; fonts retain their included OFL terms.
 

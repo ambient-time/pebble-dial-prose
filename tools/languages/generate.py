@@ -68,6 +68,28 @@ def inside(w,h,x,y,pad=1):
 
 def fits(w,h,x,y,im,pad=1):return all(inside(w,h,xx,yy,pad) for xx in [x,x+im.width-1] for yy in [y,y+im.height-1])
 
+def prose_line(ln,lang,w,scale,wrap=True):
+ base=23 if ln['type']=='desc' else 33 if ln['type']=='minutes' else 42
+ fs=round(base*(w/180)*scale/100);text=ln['text'];im=raster(text,fs,lang,ln['type'])
+ if wrap and im.width>w-12 and ' ' in text:
+  words=text.split(' ');choices=[' '.join(words[:i])+'\n'+' '.join(words[i:]) for i in range(1,len(words))];text=min(choices,key=lambda t:raster(t,fs,lang,ln['type']).width);im=raster(text,fs,lang,ln['type'])
+ return fs,text,im
+
+def prose_phrase(lines,lang,w,h,scale):
+ """Stack one phrase at a shared scale; None when any run would leave the margins."""
+ ims=[];pts=[];font_sizes=[]
+ for ln in lines:
+  # Stacking stays as at the 0.1.4 size: a run wraps only where it wrapped then.
+  original=prose_line(ln,lang,w,100);fs,text,im=prose_line(ln,lang,w,scale,'\n' in original[1])
+  if im.width>w-12:
+   # Only a run too wide even at the 0.1.4 size narrows alone, to the width it had then.
+   if original[2].width<=w-12:return None
+   while im.width>w-12 and fs>12:fs-=1;im=raster(text,fs,lang,ln['type'])
+  ims.append(im);font_sizes.append(fs)
+ gap=max(5,round(h*.045*scale/100));total=sum(im.height for im in ims)+(len(ims)-1)*gap;y=(h-total)//2
+ for im in ims:pts.append(((w-im.width)//2,y));y+=im.height+gap
+ return (ims,pts,font_sizes) if all(fits(w,h,x,y,im,4) for (x,y),im in zip(pts,ims)) else None
+
 sizes=[(144,168,['basalt','diorite','flint']),(180,180,['chalk']),(200,228,['emery']),(260,260,['gabbro'])] if PROSE else [(180,180,['chalk']),(260,260,['gabbro'])]
 declared=set(json.loads((ROOT/'package.json').read_text())['pebble']['targetPlatforms'])
 sizes=[(w,h,[t for t in targets if t in declared]) for w,h,targets in sizes if declared.intersection(targets)]
@@ -80,22 +102,15 @@ for w,h,targets in sizes:
    if key in lookup:return lookup[key]
    encoded=pack(im);i=len(sprites);lookup[key]=i;sprites.append((len(blob),len(encoded),im.width,im.height,x,y,170 if role=='desc' else 255,{'subject':0,'hours':1,'hours-alt':129,'desc-alt':130,'subject-alt':128}.get(role,2)));blob.extend(encoded);return i
   if PROSE:
-   for p in data['phrases'][lang]:
+   # Steady size (November 2, 2026): one scale per language and screen, the
+   # largest at which every phrase fits, so the lettering never changes size
+   # from minute to minute. Scale 100 is the 0.1.4 size; rhythm grows with it.
+   phrases=data['phrases'][lang];scale=100
+   assert all(prose_phrase(p['lines'],lang,w,h,scale) for p in phrases),(lang,w,'0.1.4 size no longer fits')
+   while all(prose_phrase(p['lines'],lang,w,h,scale+1) for p in phrases):scale+=1
+   for p in phrases:
     lines=p['lines'];n=len(lines);assert 1<=n<=6
-    # Fit complete shaped runs as a stack; shrink only this phrase when necessary.
-    for scale in range(100,54,-1):
-     ims=[];pts=[];font_sizes=[]
-     for ln in lines:
-      base=23 if ln['type']=='desc' else 33 if ln['type']=='minutes' else 42
-      fs=round(base*(w/180)*scale/100);text=ln['text'];im=raster(text,fs,lang,ln['type'])
-      if im.width>w-12 and ' ' in text:
-       words=text.split(' ');choices=[' '.join(words[:i])+'\n'+' '.join(words[i:]) for i in range(1,len(words))];text=min(choices,key=lambda t:raster(t,fs,lang,ln['type']).width);im=raster(text,fs,lang,ln['type'])
-      while im.width>w-12 and fs>12:fs-=1;im=raster(text,fs,lang,ln['type'])
-      ims.append(im);font_sizes.append(fs)
-     gap=max(5,round(h*.045));total=sum(im.height for im in ims)+(n-1)*gap;y=(h-total)//2
-     for im in ims:pts.append(((w-im.width)//2,y));y+=im.height+gap
-     if all(fits(w,h,x,y,im,4) for (x,y),im in zip(pts,ims)):break
-    else:raise AssertionError((lang,p,'cannot fit'))
+    ims,pts,font_sizes=prose_phrase(lines,lang,w,h,scale)
     frame=[]
     for ln,im,(x,y) in zip(lines,ims,pts):frame.append((sprite(im,ln['text'],ln['type']),x,y))
     frames.append(bytes([n])+b''.join(struct.pack('<Hhh',*t) for t in frame)+bytes((6-n)*6))
@@ -150,7 +165,7 @@ for w,h,targets in sizes:
    for block in blocks:offsets.append(offsets[-1]+len(block))
    resource=b'MZ01'+header[4:]+struct.pack('<IHH',len(resource),8192,len(blocks))+b''.join(struct.pack('<I',v) for v in offsets)+b''.join(blocks)
   folder=ROOT/'resources/languages' ;folder.mkdir(exist_ok=True);name=f'{lang}-{w}.bin';(folder/name).write_bytes(resource)
-  resources.append({'type':'raw','name':'LANG_'+lang.upper(),'file':'languages/'+name,'targetPlatforms':targets});proof.append({'language':lang,'width':w,'height':h,'bytes':len(resource),'sha256':hashlib.sha256(resource).hexdigest(),'sprites':len(sprites),'frames':info})
+  resources.append({'type':'raw','name':'LANG_'+lang.upper(),'file':'languages/'+name,'targetPlatforms':targets});proof.append({'language':lang,'width':w,'height':h,**({'scale':scale} if PROSE else {}),'bytes':len(resource),'sha256':hashlib.sha256(resource).hexdigest(),'sprites':len(sprites),'frames':info})
 (ROOT/'test/multilingual-layouts.json').write_text(json.dumps(proof,ensure_ascii=False,separators=(',',':'))+'\n')
 p=ROOT/'package.json';pkg=json.loads(p.read_text());pkg['pebble']['resources']['media']=[r for r in pkg['pebble']['resources']['media'] if not r['name'].startswith('LANG_')]+resources;p.write_text(json.dumps(pkg,indent=2)+'\n')
 (ROOT/'src/c/language-resources.h').write_text('// Generated stable language order. Luke Steuber, MIT.\n#pragma once\n#define LANGUAGE_COUNT '+str(len(LANGS))+'\nstatic const uint32_t language_resources[]={0,'+','.join('RESOURCE_ID_LANG_'+l.upper() for l in LANGS[1:])+'};\n')

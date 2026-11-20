@@ -1,6 +1,6 @@
 {
   "host": "local",
-  "root": "/Users/luke/workspace/clocks-language-repair",
+  "root": "clocks-language-repair",
   "files": {
     "source.html": "327842c9fd1e7dac8f26388ac7b5498401a083463879df685fc29ceeea916bc4",
     "word-time.js": "0407e036db1b8d0d03d854c29cf82cacfa46faaced674ebbbbacf1864eabc63f"

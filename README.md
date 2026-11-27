@@ -69,8 +69,7 @@ My code is under the [MIT License](LICENSE), copyright 2026 Luke Steuber.
 - The bundled tinf decoder is copyright Joergen Ibsen, under the zlib license. Its notice and local changes are in [tinf-LICENSE](src/c/tinf-LICENSE) and [tinf-provenance.json](src/c/tinf-provenance.json).
 - Phone settings use `@rebble/clay`, which keeps its own MIT notice.
 
-## Around here
+## Related
 
-[Luke Steuber](https://github.com/lukeslp) · [Data Poems](https://github.com/data-poems) · [Ambient Time](https://github.com/ambient-time) · [Actually Useful AI](https://github.com/actually-useful-ai) · [One Impossible Thing](https://github.com/one-impossible-thing)
-
-Questions or collaboration: [luke@lukesteuber.com](mailto:luke@lukesteuber.com).
+- [In a browser](https://datapoems.io/clocks/dial-prose/)
+- [Pebble collection](https://ambient-time.com/watch/pebble/)

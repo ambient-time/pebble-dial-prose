@@ -1,4 +1,5 @@
 {
+  "evidenceScope": "Historical version 0.1.1 with six targets; does not validate the current version 0.1.5 or its four rectangular targets.",
   "reviewedAt": "2026-09-07T05:44:27.803066+00:00",
   "version": "0.1.1",
   "pbwSHA256": "743f174e5e6cf4ce7c683431e412997f11d40386c34d53fa3acfd440537b4394",

@@ -47,8 +47,6 @@ Run these commands after the build, using the `pebble-tool` Python environment f
 
 `make test` compares all 1,440 daily English phrases with the web clock grammar, checks rendering under sanitizers, verifies the 13-language fixture and 24 declared language resources, and exercises the custom phone settings. The settings check uses the built phone bundle when present and otherwise uses `src/pkjs/index.js`. `make settings-test` runs that settings check separately. To regenerate English lettering, run `make assets` before rebuilding.
 
-The tracked screenshots and JSON reports in `evidence/` are historical evidence for 0.1.1, including the former Chalk and Gabbro targets. They do not validate 0.1.5, its larger type or its current four-platform configuration. Fresh build, emulator and independent-package checks are required for a new release. Physical-watch readability and battery use remain unverified.
-
 ## Type size
 
 Each screen uses one steady type size: the largest at which every phrase fits, so the lettering never changes size from one minute to the next. `test/generate.py` scales the type and spacing together until a run would come within 6 px of a side, or the stack within 4 px of the top or bottom. English is limited by "twenty five," which never wraps: it is set at 20, 30 and 43 px on Basalt, Diorite and Flint, and at 28, 42 and 59 px on Emery. The italic and roman words keep their proportions.

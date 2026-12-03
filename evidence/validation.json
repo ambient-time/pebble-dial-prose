@@ -1,4 +1,5 @@
 {
+  "evidenceScope": "Historical version 0.1.1 with six targets; does not validate the current version 0.1.5 or its four rectangular targets.",
   "version": "0.1.1",
   "uuid": "b824aad2-f29d-4081-a6f6-60a19f00262d",
   "pbwSHA256": "743f174e5e6cf4ce7c683431e412997f11d40386c34d53fa3acfd440537b4394",
